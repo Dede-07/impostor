@@ -1,0 +1,7 @@
+{
+  "routes": [
+    { "path": "/", "title": "IMPOSTOR — Jogo de dedução social" },
+    { "path": "/index.html", "title": "Configurar partida — IMPOSTOR" },
+    { "path": "/jogo.html", "title": "Partida — IMPOSTOR" }
+  ]
+}

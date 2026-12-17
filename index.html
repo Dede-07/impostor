@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="description" content="IMPOSTOR: um jogo de dedução social para jogar passando o celular.">
+  <title>IMPOSTOR — Jogo de dedução social</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="site-shell" data-page="home">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="topbar container-fluid px-3 px-md-4">
+    <a class="brand-mark" href="index.html" aria-label="IMPOSTOR, início">
+      <span class="brand-symbol" aria-hidden="true">I/</span>
+      <span class="brand-name">IMPOSTOR</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="icon-button" type="button" data-bs-toggle="modal" data-bs-target="#howToModal" aria-label="Como jogar" title="Como jogar">
+        <i class="bi bi-question-circle" aria-hidden="true"></i>
+      </button>
+      <button class="icon-button" type="button" data-bs-toggle="modal" data-bs-target="#settingsModal" aria-label="Configurações" title="Configurações">
+        <i class="bi bi-sliders2" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="homeView" class="home-view container-fluid px-3 px-md-5">
+      <div class="hero-layout">
+        <div class="hero-copy reveal-up">
+          <div class="eyebrow"><span class="eyebrow-line"></span> JOGO DE DEDUÇÃO SOCIAL</div>
+          <h1>Um sabe.<br><em>Todos sabem.</em><br>Ou será que não?</h1>
+          <p class="hero-lead">Uma palavra. Várias versões da verdade. Descubra quem está improvisando antes que seja tarde.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg cta-button" id="newGameBtn" type="button">
+              <span>NOVO JOGO</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </button>
+            <button class="text-button" type="button" data-bs-toggle="modal" data-bs-target="#howToModal">
+              COMO JOGAR <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="hero-meta">
+            <span><i class="bi bi-phone" aria-hidden="true"></i> Feito para passar o celular</span>
+            <span><i class="bi bi-wifi-off" aria-hidden="true"></i> Sem internet depois de abrir</span>
+          </div>
+        </div>
+
+        <div class="hero-stage reveal-up delay-1" aria-label="Visual abstrato de uma carta confidencial">
+          <div class="stage-orbit orbit-one"></div>
+          <div class="stage-orbit orbit-two"></div>
+          <div class="confidential-card">
+            <div class="card-topline"><span>ARQUIVO 0047</span><span><i class="bi bi-lock" aria-hidden="true"></i> CONFIDENCIAL</span></div>
+            <div class="card-glyph" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="card-word">QUEM<br>MENTE?</div>
+            <div class="card-footer"><span>PARTIDA EM ABERTO</span><span class="status-dot"></span></div>
+          </div>
+          <div class="floating-note note-top"><span class="note-label">SUSPEITO</span><strong>01</strong></div>
+          <div class="floating-note note-bottom"><i class="bi bi-eye-slash" aria-hidden="true"></i><span>ninguém vê<br>a mesma coisa</span></div>
+        </div>
+      </div>
+
+      <div class="home-footer reveal-up delay-2">
+        <div class="stat-block"><strong>3+</strong><span>jogadores</span></div>
+        <div class="stat-block"><strong>∞</strong><span>possibilidades</span></div>
+        <div class="stat-block"><strong>0</strong><span>confiança</span></div>
+        <div class="footer-caption">A próxima rodada começa<br>com uma escolha.</div>
+      </div>
+    </section>
+
+    <section id="setupView" class="setup-view container-fluid px-3 px-md-5 d-none">
+      <div class="section-heading">
+        <div>
+          <button class="back-link" id="backToHomeBtn" type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Início</button>
+          <div class="eyebrow mt-4"><span class="eyebrow-line"></span> PREPARE A SALA</div>
+          <h2>Configurar partida</h2>
+          <p>Defina o básico. O resto acontece em segundos.</p>
+        </div>
+        <div class="setup-index"><span>01</span><i class="bi bi-three-dots" aria-hidden="true"></i><span>03</span></div>
+      </div>
+
+      <div id="setupAlert" class="inline-alert d-none" role="alert" aria-live="polite"></div>
+
+      <div class="setup-layout">
+        <div class="setup-main">
+          <section class="config-card featured-card" aria-labelledby="playersTitle">
+            <div class="config-card-header">
+              <div class="config-kicker"><span class="step-number">01</span><span class="section-icon"><i class="bi bi-people" aria-hidden="true"></i></span></div>
+              <div><h3 id="playersTitle">Jogadores</h3><p>Quem está na sala?</p></div>
+              <span class="count-pill" id="playerCount">0 jogadores</span>
+            </div>
+            <div class="player-entry-row">
+              <label class="visually-hidden" for="playerNameInput">Nome do jogador</label>
+              <input id="playerNameInput" class="form-control dark-input" type="text" maxlength="24" placeholder="Digite um nome" autocomplete="off">
+              <button class="btn btn-outline-light add-player-btn" id="addPlayerBtn" type="button"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Adicionar</span></button>
+            </div>
+            <div id="playersList" class="players-list" aria-live="polite"></div>
+            <p class="field-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> Mínimo de 3 jogadores. Nomes duplicados não entram.</p>
+          </section>
+
+          <section class="config-card" aria-labelledby="categoriesTitle">
+            <div class="config-card-header">
+              <div class="config-kicker"><span class="step-number">02</span><span class="section-icon"><i class="bi bi-grid" aria-hidden="true"></i></span></div>
+              <div><h3 id="categoriesTitle">Categorias</h3><p>Escolha o território da rodada.</p></div>
+              <span class="count-pill" id="categoryCount">1 selecionada</span>
+            </div>
+            <div class="category-tools"><button class="subtle-action" id="selectAllCategoriesBtn" type="button"><i class="bi bi-check2-all" aria-hidden="true"></i> Selecionar todas</button></div>
+            <div id="categoryGrid" class="category-grid"></div>
+            <div class="custom-category-row">
+              <button class="subtle-action" id="openCategoryModalBtn" type="button"><i class="bi bi-folder-plus" aria-hidden="true"></i> Criar categoria</button>
+              <button class="subtle-action" id="manageCategoriesBtn" type="button"><i class="bi bi-pencil-square" aria-hidden="true"></i> Gerenciar</button>
+            </div>
+          </section>
+
+          <section class="config-card" aria-labelledby="impostorsTitle">
+            <div class="config-card-header compact-header">
+              <div class="config-kicker"><span class="step-number">03</span><span class="section-icon"><i class="bi bi-incognito" aria-hidden="true"></i></span></div>
+              <div><h3 id="impostorsTitle">Impostores</h3><p>Quantos vão blefar?</p></div>
+              <span class="count-pill" id="impostorCountLabel">1 impostor</span>
+            </div>
+            <div id="impostorOptions" class="choice-row" role="radiogroup" aria-label="Quantidade de impostores"></div>
+            <p class="field-hint recommendation"><i class="bi bi-lightbulb" aria-hidden="true"></i> Para uma partida equilibrada, recomendamos 1 impostor para cada 4–6 jogadores.</p>
+            <div class="rare-mode-row">
+              <div class="toggle-copy"><span class="section-icon small-icon rare-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><div><strong>Permitir todos impostores</strong><small>Modo raro: apenas 8% de chance por partida.</small></div></div>
+              <div class="form-check form-switch"><input class="form-check-input" id="allImpostorsToggle" type="checkbox" role="switch"><label class="visually-hidden" for="allImpostorsToggle">Permitir a chance rara de todos serem impostores</label></div>
+            </div>
+          </section>
+
+          <section class="config-card" aria-labelledby="optionsTitle">
+            <div class="config-card-header compact-header">
+              <div class="config-kicker"><span class="step-number">04</span><span class="section-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span></div>
+              <div><h3 id="optionsTitle">Ritmo da partida</h3><p>Pequenos ajustes, outra tensão.</p></div>
+            </div>
+            <div class="option-grid">
+              <div class="option-field">
+                <label for="difficultyOptions">Dificuldade</label>
+                <div id="difficultyOptions" class="segmented-control" role="radiogroup" aria-label="Dificuldade"></div>
+              </div>
+              <div class="option-field">
+                <label for="hintOptions">Dica do impostor</label>
+                <div id="hintOptions" class="segmented-control" role="radiogroup" aria-label="Dica do impostor"></div>
+                <small>Ajuda sem entregar a palavra.</small>
+              </div>
+              <div class="option-field">
+                <label for="timerSelect">Cronômetro</label>
+                <select id="timerSelect" class="form-select dark-input" aria-label="Tempo da rodada">
+                  <option value="0">Sem limite</option>
+                  <option value="60">1 minuto</option>
+                  <option value="120">2 minutos</option>
+                  <option value="180">3 minutos</option>
+                  <option value="300">5 minutos</option>
+                </select>
+              </div>
+            </div>
+            <div class="manual-word-toggle">
+              <div class="toggle-copy"><span class="section-icon small-icon"><i class="bi bi-keyboard" aria-hidden="true"></i></span><div><strong>Escolher palavra manualmente</strong><small>Use uma palavra só da sua turma.</small></div></div>
+              <div class="form-check form-switch"><input class="form-check-input" id="manualWordToggle" type="checkbox" role="switch"><label class="visually-hidden" for="manualWordToggle">Ativar palavra manual</label></div>
+            </div>
+            <div id="manualWordArea" class="manual-word-area d-none">
+              <label for="manualWordInput">Palavra da partida</label>
+              <div class="manual-input-wrap"><input id="manualWordInput" class="form-control dark-input" type="text" maxlength="50" placeholder="Ex.: o apelido do professor"><i class="bi bi-eye-slash" aria-hidden="true"></i></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="setup-aside">
+          <div class="summary-card">
+            <div class="summary-top"><span class="eyebrow">TUDO PRONTO?</span><span class="live-indicator"><span></span> AO VIVO</span></div>
+            <h3>Uma sala.<br><em>Uma palavra.</em><br>Várias suspeitas.</h3>
+            <div class="summary-lines">
+              <div><i class="bi bi-people" aria-hidden="true"></i><span id="summaryPlayers">0 jogadores</span></div>
+              <div><i class="bi bi-incognito" aria-hidden="true"></i><span id="summaryImpostors">1 impostor</span></div>
+              <div><i class="bi bi-stars" aria-hidden="true"></i><span id="summaryRareMode">Todos: desativado</span></div>
+              <div><i class="bi bi-grid" aria-hidden="true"></i><span id="summaryCategories">Aleatório</span></div>
+              <div><i class="bi bi-stopwatch" aria-hidden="true"></i><span id="summaryTimer">Sem limite</span></div>
+              <div><i class="bi bi-lightbulb" aria-hidden="true"></i><span id="summaryHint">Dica: desativada</span></div>
+            </div>
+            <div class="summary-quote"><i class="bi bi-quote" aria-hidden="true"></i><span>A primeira regra é simples: não confie na primeira resposta.</span></div>
+            <button class="btn btn-primary start-button" id="startGameBtn" type="button"><span>COMEÇAR PARTIDA</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <div class="aside-tip"><i class="bi bi-shield-check" aria-hidden="true"></i><div><strong>Informação protegida</strong><span>Cada pessoa só verá a própria carta.</span></div></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade dark-modal" id="howToModal" tabindex="-1" aria-labelledby="howToTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header"><div><span class="eyebrow">MANUAL DA SALA</span><h2 id="howToTitle">Como jogar</h2></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+        <div class="modal-body">
+          <div class="how-grid">
+            <div class="how-step"><span>01</span><i class="bi bi-person-plus" aria-hidden="true"></i><div><h3>Adicione os jogadores</h3><p>Cadastre todo mundo que está participando.</p></div></div>
+            <div class="how-step"><span>02</span><i class="bi bi-sliders" aria-hidden="true"></i><div><h3>Escolha a partida</h3><p>Defina categorias, impostores e ritmo.</p></div></div>
+            <div class="how-step"><span>03</span><i class="bi bi-eye" aria-hidden="true"></i><div><h3>Descubra sua carta</h3><p>Cada pessoa olha em segredo e passa o celular.</p></div></div>
+            <div class="how-step"><span>04</span><i class="bi bi-chat-square-text" aria-hidden="true"></i><div><h3>Conversem</h3><p>Deem pistas, desconfiem e não entreguem demais.</p></div></div>
+            <div class="how-step"><span>05</span><i class="bi bi-megaphone" aria-hidden="true"></i><div><h3>Revelem</h3><p>Quando a rodada acabar, descubram quem blefou.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade dark-modal" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><div><span class="eyebrow">EDITOR DE CATEGORIA</span><h2 id="categoryModalTitle">Criar categoria</h2></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="editingCategoryId">
+        <div class="mb-3"><label class="form-label" for="customCategoryName">Nome da categoria</label><input class="form-control dark-input" id="customCategoryName" maxlength="30" placeholder="Ex.: Memórias da turma"></div>
+        <div class="mb-3"><label class="form-label" for="customWordsInput">Palavras <span class="muted-label">uma por linha</span></label><textarea class="form-control dark-input" id="customWordsInput" rows="7" placeholder="Cantina\nProfessor Carlos\nAquela viagem"></textarea></div>
+        <p class="field-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> Adicione pelo menos uma palavra. Elas ficam só neste navegador.</p>
+        <div id="categoryModalAlert" class="inline-alert d-none" role="alert"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="saveCategoryBtn">Salvar categoria</button></div>
+    </div></div>
+  </div>
+
+  <div class="modal fade dark-modal" id="settingsModal" tabindex="-1" aria-labelledby="settingsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><div><span class="eyebrow">CONTROLES DA SALA</span><h2 id="settingsTitle">Configurações</h2></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+      <div class="modal-body settings-body">
+        <div class="settings-row"><div><strong>Sons de ambiente</strong><small>Revelações e alertas discretos.</small></div><div class="form-check form-switch"><input class="form-check-input" id="soundToggle" type="checkbox" role="switch"><label class="visually-hidden" for="soundToggle">Ativar sons</label></div></div>
+        <div class="settings-row"><div><strong>Animações</strong><small>Transições e viradas de carta.</small></div><div class="form-check form-switch"><input class="form-check-input" id="animationsToggle" type="checkbox" role="switch"><label class="visually-hidden" for="animationsToggle">Ativar animações</label></div></div>
+        <div class="settings-row"><div><strong>Cronômetro padrão</strong><small>Usado ao abrir uma nova configuração.</small></div><select id="defaultTimerSelect" class="form-select dark-input compact-select"><option value="0">Sem limite</option><option value="60">1 minuto</option><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option></select></div>
+        <div class="settings-divider"></div>
+        <button class="settings-action" id="resetHistoryBtn" type="button"><i class="bi bi-clock-history" aria-hidden="true"></i><span><strong>Resetar histórico de palavras</strong><small>Permite que palavras usadas voltem a aparecer.</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        <button class="settings-action danger-action" id="clearDataBtn" type="button"><i class="bi bi-trash3" aria-hidden="true"></i><span><strong>Limpar dados locais</strong><small>Apaga jogadores, categorias e preferências.</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="modal fade dark-modal" id="manageModal" tabindex="-1" aria-labelledby="manageTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><div><span class="eyebrow">SEUS ARQUIVOS</span><h2 id="manageTitle">Categorias personalizadas</h2></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+      <div class="modal-body"><div id="manageCategoryList" class="manage-category-list"></div><button class="btn btn-outline-light w-100 mt-3" id="newCategoryFromManageBtn" type="button"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nova categoria</button></div>
+    </div></div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast dark-toast" role="status" aria-live="polite" aria-atomic="true"><div class="toast-body"></div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/palavras.js"></script>
+  <script src="js/game-core.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

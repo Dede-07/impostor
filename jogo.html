@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="description" content="Partida de IMPOSTOR: descubra quem está blefando.">
+  <title>Partida — IMPOSTOR</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="game-shell" data-page="game">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="grain-overlay" aria-hidden="true"></div>
+  <header class="topbar container-fluid px-3 px-md-4 game-topbar">
+    <a class="brand-mark" href="index.html" aria-label="Sair para o início"><span class="brand-symbol" aria-hidden="true">I/</span><span class="brand-name">IMPOSTOR</span></a>
+    <div class="game-status"><span class="status-lock"><i class="bi bi-lock" aria-hidden="true"></i> SALA PRIVADA</span><span id="gameProgressLabel">DISTRIBUIÇÃO</span></div>
+    <button class="icon-button" id="exitGameBtn" type="button" aria-label="Sair da partida" title="Sair da partida"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </header>
+
+  <main class="game-main">
+    <section id="distributionView" class="game-view distribution-view" aria-labelledby="distributionTitle">
+      <div class="game-eyebrow"><span class="eyebrow-line"></span><span id="distributionStep">CARTA 01 DE 06</span></div>
+      <div class="distribution-heading"><h1 id="distributionTitle">É a vez de</h1><div class="player-focus-name" id="currentPlayerName">JOGADOR</div></div>
+      <p class="privacy-copy"><i class="bi bi-eye-slash" aria-hidden="true"></i> Não deixe os outros jogadores olharem.</p>
+      <div class="card-stage" id="cardStage">
+        <div class="private-card" id="privateCard" aria-live="polite">
+          <div class="card-face card-front"><span class="card-stamp">ABRA QUANDO ESTIVER SOZINHO</span><div class="card-face-icon"><i class="bi bi-fingerprint" aria-hidden="true"></i></div><strong>REVELAR<br>MINHA CARTA</strong><span class="card-front-line"></span></div>
+          <div class="card-face card-back" id="privateCardBack"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary game-primary-btn" id="revealCardBtn" type="button"><i class="bi bi-eye" aria-hidden="true"></i><span>REVELAR MINHA CARTA</span></button>
+      <div id="passPhonePanel" class="pass-phone-panel d-none" aria-live="polite"><div class="pass-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></div><div><span class="eyebrow">INFORMAÇÃO OCULTA</span><h2>Passe o celular</h2><p>Quando estiver com a próxima pessoa, continue.</p></div><button class="btn btn-outline-light" id="nextPlayerBtn" type="button">PRÓXIMO JOGADOR <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div>
+      <p class="privacy-footnote"><i class="bi bi-shield-check" aria-hidden="true"></i> A carta anterior é apagada visualmente antes da próxima.</p>
+    </section>
+
+    <section id="roundView" class="game-view round-view d-none" aria-labelledby="roundTitle">
+      <div class="round-orbit" aria-hidden="true"></div>
+      <div class="game-eyebrow"><span class="eyebrow-line"></span> DISTRIBUIÇÃO COMPLETA</div>
+      <div class="round-mark"><span>I/</span></div>
+      <h1 id="roundTitle">A rodada<br><em>começou.</em></h1>
+      <p>Conversem. Desconfiem.<br>Não confiem em ninguém.</p>
+      <div id="timerDisplay" class="timer-display d-none" aria-live="polite">03:00</div>
+      <div id="timerStatus" class="timer-status d-none"></div>
+      <button class="btn btn-primary game-primary-btn" id="revealImpostorBtn" type="button"><i class="bi bi-incognito" aria-hidden="true"></i><span>REVELAR IMPOSTOR</span></button>
+    </section>
+
+    <section id="revealView" class="game-view reveal-view d-none" aria-labelledby="revealTitle">
+      <div class="reveal-before" id="revealBefore"><div class="game-eyebrow"><span class="eyebrow-line"></span> ÚLTIMA PERGUNTA</div><div class="reveal-sigil"><i class="bi bi-question-lg" aria-hidden="true"></i></div><h1 id="revealTitle">Quem era<br><em>o impostor?</em></h1><p>Uma última chance para rever as pistas.</p><button class="btn btn-primary game-primary-btn" id="revealResultBtn" type="button"><i class="bi bi-eye" aria-hidden="true"></i><span>REVELAR</span></button></div>
+      <div class="reveal-result d-none" id="revealResult" aria-live="polite"><div class="game-eyebrow"><span class="eyebrow-line"></span> ARQUIVO ABERTO</div><div class="reveal-label" id="revealLabel">O IMPOSTOR ERA</div><div class="impostor-names" id="impostorNames"></div><div class="word-reveal"><span>A PALAVRA ERA</span><strong id="revealedWord">—</strong><small id="revealedCategory">Categoria</small></div><div class="result-rule"></div><div class="result-actions"><button class="btn btn-primary game-primary-btn" id="playAgainBtn" type="button"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>JOGAR NOVAMENTE</span></button><button class="btn btn-ghost" id="newConfigBtn" type="button">NOVA CONFIGURAÇÃO <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div></div>
+    </section>
+  </main>
+
+  <footer class="game-footer"><span>IMPOSTOR / <span id="footerMode">SALA EM JOGO</span></span><span id="footerTime"></span></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/palavras.js"></script>
+  <script src="js/game-core.js"></script>
+  <script src="js/jogo.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
