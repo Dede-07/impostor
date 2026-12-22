@@ -10,7 +10,7 @@
   let timerHandle = null;
   let audioContext = null;
 
-  if (!config || !Array.isArray(config.players) || config.players.length < 3) {
+  if (!config || !Array.isArray(config.players) || config.players.length < 3 || config.players.length > IMPOSTOR_CORE.MAX_PLAYERS) {
     window.location.href = "index.html";
     return;
   }
