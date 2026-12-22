@@ -15,7 +15,7 @@
     roupas: "bi-handbag", corpo: "bi-person", entretenimento: "bi-ticket-perforated", aleatorio: "bi-shuffle"
   };
   const defaults = {
-    players: ["André", "Isabel", "João", "Maria", "Pedro", "Camila"],
+    players: ["André", "Isabel", "Pedro"],
     categories: ["aleatorio"],
     impostors: 1,
     difficulty: "normal",
