@@ -1,5 +1,6 @@
 (function () {
   const HISTORY_KEY = "impostor_history_v1";
+  const MAX_PLAYERS = 30;
 
   function normalize(value) {
     return String(value || "").trim().toLocaleLowerCase("pt-BR");
@@ -153,6 +154,7 @@
 
   window.IMPOSTOR_CORE = {
     HISTORY_KEY,
+    MAX_PLAYERS,
     normalize,
     slugify,
     buildCategories,
