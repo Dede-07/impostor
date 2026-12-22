@@ -25,6 +25,7 @@ Criar um jogo web de dedução social, em português brasileiro, que funcione no
 ## Jogadores
 
 - Mínimo de 3.
+- Máximo de 30.
 - Não aceitar nome vazio ou duplicado, comparando sem diferenciar maiúsculas/minúsculas.
 - Adicionar, editar e remover.
 - Persistir lista e exibir contador.
