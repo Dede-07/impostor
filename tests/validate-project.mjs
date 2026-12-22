@@ -26,6 +26,8 @@ for (const [slug, entries] of Object.entries(PALAVRAS)) {
 }
 
 const core = context.window.IMPOSTOR_CORE;
+assert.equal(core.MAX_PLAYERS, 30, "o limite deve permitir até 30 jogadores");
+assert.equal(core.chooseImpostorIndexes(core.MAX_PLAYERS, core.MAX_PLAYERS - 1).size, 29, "a distribuição deve suportar 30 jogadores");
 const used = [];
 for (let index = 0; index < PALAVRAS.comidas.length; index += 1) {
   used.push(core.chooseWord(["comidas"], {}, context.localStorage).palavra);
