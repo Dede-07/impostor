@@ -83,8 +83,9 @@
       $$(".edit-player").forEach((button) => button.addEventListener("click", () => editPlayer(Number(button.closest(".player-row").dataset.index))));
       $$(".delete-player").forEach((button) => button.addEventListener("click", () => removePlayer(Number(button.closest(".player-row").dataset.index))));
     }
-    setText("#playerCount", `${state.players.length} ${state.players.length === 1 ? "jogador" : "jogadores"}`);
+    setText("#playerCount", `${state.players.length}/${IMPOSTOR_CORE.MAX_PLAYERS} jogadores`);
     setText("#summaryPlayers", `${state.players.length} ${state.players.length === 1 ? "jogador" : "jogadores"}`);
+    $("#addPlayerBtn").disabled = state.players.length >= IMPOSTOR_CORE.MAX_PLAYERS;
   }
 
   function escapeHtml(value) {
@@ -93,6 +94,11 @@
 
   function addPlayer() {
     const input = $("#playerNameInput");
+    if (state.players.length >= IMPOSTOR_CORE.MAX_PLAYERS) {
+      showAlert(`O limite é de ${IMPOSTOR_CORE.MAX_PLAYERS} jogadores.`);
+      input.focus();
+      return;
+    }
     const value = input.value.trim().replace(/\s+/g, " ");
     if (!value) { showAlert("Digite um nome antes de adicionar."); input.focus(); return; }
     if (state.players.some((player) => normalize(player) === normalize(value))) { showAlert("Esse nome já está na sala. Escolha outro."); input.focus(); return; }
@@ -264,6 +270,7 @@
 
   function validateStart() {
     if (state.players.length < 3) return "Adicione pelo menos 3 jogadores para começar.";
+    if (state.players.length > IMPOSTOR_CORE.MAX_PLAYERS) return `O limite é de ${IMPOSTOR_CORE.MAX_PLAYERS} jogadores. Remova jogadores antes de começar.`;
     if (!state.categories.length) return "Escolha pelo menos uma categoria.";
     if (state.manualEnabled && !state.manualWord.trim()) return "Digite a palavra manual da partida ou desative essa opção.";
     const emptyCustom = state.categories.filter((slug) => state.customCategories[slug] && !state.customCategories[slug].words.length);
