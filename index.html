@@ -9,12 +9,10 @@
   <meta name="description" content="IMPOSTOR: um jogo de dedução social para jogar passando o celular.">
   <title>IMPOSTOR — Jogo de dedução social</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/vendor/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/icons.css">
+  <link rel="stylesheet" href="assets/vendor/fa.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="site-shell" data-page="home">
@@ -43,7 +41,7 @@
         <div class="hero-copy reveal-up">
           <div class="eyebrow"><span class="eyebrow-line"></span> JOGO DE DEDUÇÃO SOCIAL</div>
           <h1>Um sabe.<br><em>Todos sabem.</em><br>Ou será que não?</h1>
-          <p class="hero-lead">Uma palavra. Várias versões da verdade. Descubra quem está improvisando antes que seja tarde.</p>
+          <p class="hero-lead">Uma palavra ou um local secreto. Descubra quem está improvisando no Clássico ou no Infiltrado.</p>
           <div class="hero-actions">
             <button class="btn btn-primary btn-lg cta-button" id="newGameBtn" type="button">
               <span>NOVO JOGO</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>
@@ -54,7 +52,7 @@
           </div>
           <div class="hero-meta">
             <span><i class="bi bi-phone" aria-hidden="true"></i> Feito para passar o celular</span>
-            <span><i class="bi bi-wifi-off" aria-hidden="true"></i> Sem internet depois de abrir</span>
+            <span><i class="bi bi-wifi-off" aria-hidden="true"></i> <span id="offlineStatus" role="status">Preparando modo offline…</span></span>
           </div>
         </div>
 
@@ -91,6 +89,13 @@
         <div class="setup-index"><span>01</span><i class="bi bi-three-dots" aria-hidden="true"></i><span>03</span></div>
       </div>
 
+      <div class="mode-picker">
+        <div class="segmented-control" id="modes">
+          <button type="button" class="is-selected" aria-pressed="true" id="classicMode">Clássico</button>
+          <button type="button" aria-pressed="false" id="spyMode">Infiltrado</button>
+        </div>
+        <p id="modeInfo">Uma palavra secreta. Dê pistas e tente descobrir quem está blefando.</p>
+      </div>
       <div id="setupAlert" class="inline-alert d-none" role="alert" aria-live="polite"></div>
 
       <div class="setup-layout">
@@ -110,6 +115,21 @@
             <p class="field-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> De 3 a 30 jogadores. Nomes duplicados não entram.</p>
           </section>
 
+          <section class="config-card d-none" id="spyOptions">
+            <div class="config-card-header"><span class="step-number">02</span><h3>Interrogatório</h3></div>
+            <label for="spyTimer" class="form-label">Tempo por rodada</label>
+            <select class="form-select dark-input" id="spyTimer">
+              <option value="0">Automático por jogadores ativos</option>
+              <option value="60">1 minuto</option><option value="120">2 minutos</option>
+              <option value="180">3 minutos</option><option value="300">5 minutos</option>
+              <option value="480">8 minutos</option><option value="600">10 minutos</option><option value="900">15 minutos</option>
+            </select>
+            <p class="field-hint">No automático, as rodadas seguintes duram metade do tempo previsto para quem restou.</p>
+            <label><input type="checkbox" id="spyAlarm" checked> Aviso sonoro no fim do tempo</label>
+            <label><input type="checkbox" id="spyQuestions" checked> Sugerir perguntas a cada 15 segundos</label>
+            <label><input type="checkbox" id="lastChance"> Último palpite ao ser descoberto</label>
+            <p class="field-hint">Os infiltrados não se conhecem. Eles vencem se um acertar o local ou se empatarem em número com os inocentes. Por isso começam em minoria. Eliminem todos para vencer.</p>
+          </section>
           <section class="config-card" aria-labelledby="categoriesTitle">
             <div class="config-card-header">
               <div class="config-kicker"><span class="step-number">02</span><span class="section-icon"><i class="bi bi-grid" aria-hidden="true"></i></span></div>
@@ -201,12 +221,16 @@
       <div class="modal-content">
         <div class="modal-header"><div><span class="eyebrow">MANUAL DA SALA</span><h2 id="howToTitle">Como jogar</h2></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
         <div class="modal-body">
+          <h3>Clássico</h3><p>Votem em tantos nomes quanto houver impostores antes de revelar. Se algum escapar, os impostores vencem. Se todos forem identificados, os inocentes vencem. No modo raro com todos impostores, vence quem perceber e anunciar isso antes da revelação.</p>
+          <h3>Infiltrado</h3><p>Leia sua função em segredo. Responda no papel sem dizer o local nem a função. Quem responde pergunta a outra pessoa. Priorizem quem ainda não respondeu e não devolvam a pergunta.</p>
+          <p>Quando o tempo acabar, votem em voz alta. Quem sair fica em silêncio. Em empate, cada suspeito tem 15 segundos de defesa. Votem de novo entre eles. Se persistir, ninguém sai.</p>
+          <p>Os infiltrados não se conhecem. Se um acertar o local em voz alta ou se igualarem os inocentes em número, vencem juntos. Um palpite errado elimina só quem arriscou. Os inocentes precisam eliminar todos.</p>
           <div class="how-grid">
             <div class="how-step"><span>01</span><i class="bi bi-person-plus" aria-hidden="true"></i><div><h3>Adicione os jogadores</h3><p>Cadastre todo mundo que está participando.</p></div></div>
-            <div class="how-step"><span>02</span><i class="bi bi-sliders" aria-hidden="true"></i><div><h3>Escolha a partida</h3><p>Defina categorias, impostores e ritmo.</p></div></div>
+            <div class="how-step"><span>02</span><i class="bi bi-sliders" aria-hidden="true"></i><div><h3>Escolha a partida</h3><p>Escolha o modo, a quantidade de impostores e o ritmo.</p></div></div>
             <div class="how-step"><span>03</span><i class="bi bi-eye" aria-hidden="true"></i><div><h3>Descubra sua carta</h3><p>Cada pessoa olha em segredo e passa o celular.</p></div></div>
             <div class="how-step"><span>04</span><i class="bi bi-chat-square-text" aria-hidden="true"></i><div><h3>Conversem</h3><p>Deem pistas, desconfiem e não entreguem demais.</p></div></div>
-            <div class="how-step"><span>05</span><i class="bi bi-megaphone" aria-hidden="true"></i><div><h3>Revelem</h3><p>Quando a rodada acabar, descubram quem blefou.</p></div></div>
+            <div class="how-step"><span>05</span><i class="bi bi-megaphone" aria-hidden="true"></i><div><h3>Revelem</h3><p>Votem antes de revelar quem blefou.</p></div></div>
           </div>
         </div>
       </div>
@@ -250,7 +274,7 @@
 
   <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast dark-toast" role="status" aria-live="polite" aria-atomic="true"><div class="toast-body"></div></div></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
   <script src="js/palavras.js"></script>
   <script src="js/game-core.js"></script>
   <script src="js/app.js"></script>

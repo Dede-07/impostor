@@ -50,8 +50,21 @@
     };
   }
 
+  function table() {
+    return createTable(state, config, {
+      escapeHtml, stop: clearTimer, save: saveState, visible: setVisible, progress: setProgress,
+      alarm: () => playSound("end"), interval: tick => { timerHandle = setInterval(tick, 250); },
+      again: playAgain, home: () => $("#newConfigBtn").click()
+    });
+  }
+
   function prepareRound() {
     clearTimer();
+    if (config.spy) {
+      state = INFILTRADO.deal(config, state?.word.palavra);
+      saveState();
+      return;
+    }
     const word = config.manualWord
       ? buildManualEntry()
       : IMPOSTOR_CORE.chooseWord(config.selectedCategories, config.customCategories, localStorage, config.difficulty);
@@ -75,7 +88,7 @@
   }
 
   function setVisible(viewId) {
-    ["distributionView", "roundView", "revealView"].forEach((id) => $("#" + id).classList.toggle("d-none", id !== viewId));
+    ["distributionView", "roundView", "revealView", "spyView"].forEach((id) => $("#" + id).classList.toggle("d-none", id !== viewId));
   }
 
   function setProgress(label, footerMode) {
@@ -90,6 +103,8 @@
     if (!current) return;
     $("#distributionStep").textContent = `CARTA ${String(state.currentIndex + 1).padStart(2, "0")} DE ${String(state.players.length).padStart(2, "0")}`;
     $("#currentPlayerName").textContent = current.name;
+    $("#passPhonePanel p").textContent = state.currentIndex === state.players.length - 1
+      ? "Depois, coloque o celular no centro da mesa." : "Só depois passe o celular.";
     $("#privateCard").classList.remove("is-flipped");
     $("#privateCardBack").innerHTML = "";
     $("#revealCardBtn").classList.remove("d-none");
@@ -100,14 +115,18 @@
   function renderPrivateCard() {
     const player = state.players[state.currentIndex];
     const isImpostor = player.isImpostor;
-    const hint = isImpostor ? IMPOSTOR_CORE.hintFor(state.word, config.hint) : "";
+    const hint = !config.spy && isImpostor ? IMPOSTOR_CORE.hintFor(state.word, config.hint) : "";
     const back = $("#privateCardBack");
     back.className = `card-face card-back ${isImpostor ? "is-impostor" : "is-normal"}`;
-    back.innerHTML = `<div class="private-card-content">${isImpostor ? `<span class="role-kicker">${state.allImpostors ? "MODO RARO" : "SINAL DE ALERTA"}</span><div class="role-title role-title-impostor">VOCÊ É O<br>IMPOSTOR</div><p class="role-copy">Você não recebeu a palavra. Observe, improvise e sobreviva à conversa.</p>${hint ? `<div class="hint-block"><span>SUA DICA</span><strong>${escapeHtml(hint)}</strong></div>` : ""}` : `<span class="role-kicker">CARTA DA RODADA</span><div class="role-word role-word-focus">${escapeHtml(state.word.palavra)}</div><p class="role-copy">Guarde esta informação. Ela é sua única vantagem.</p>`}</div>`;
+    if (config.spy) {
+      back.innerHTML = '<div class="private-card-content spy-card">' + (isImpostor
+        ? '<span class="role-kicker">VOCÊ É O</span><div class="role-title role-title-impostor">INFILTRADO</div><p class="role-copy">Não seja descoberto!</p>'
+        : '<span class="role-kicker">SEU LOCAL</span><div class="role-word">' + escapeHtml(state.word.palavra) + '</div><span class="role-kicker">SUA FUNÇÃO</span><div class="role-word">' + escapeHtml(player.role) + '</div>') + '</div>';
+    } else back.innerHTML = `<div class="private-card-content">${isImpostor ? `<span class="role-kicker">${state.allImpostors ? "MODO RARO" : "SINAL DE ALERTA"}</span><div class="role-title role-title-impostor">VOCÊ É O<br>IMPOSTOR</div><p class="role-copy">Você não recebeu a palavra. Observe, improvise e sobreviva à conversa.</p>${hint ? `<div class="hint-block"><span>SUA DICA</span><strong>${escapeHtml(hint)}</strong></div>` : ""}` : `<span class="role-kicker">CARTA DA RODADA</span><div class="role-word role-word-focus">${escapeHtml(state.word.palavra)}</div><p class="role-copy">Guarde esta informação. Ela é sua única vantagem.</p>`}</div>`;
     $("#privateCard").classList.add("is-flipped");
     $("#revealCardBtn").classList.add("d-none");
     $("#passPhonePanel").classList.remove("d-none");
-    playSound(isImpostor ? "impostor" : "reveal");
+    if (!config.spy) playSound("reveal");
   }
 
   function escapeHtml(value) {
@@ -121,6 +140,12 @@
   }
 
   function nextPlayer() {
+    if (config.spy && config.alarm) {
+      try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+        audioContext.resume().catch(() => {});
+      } catch {}
+    }
     clearPrivateCard();
     state.currentIndex += 1;
     saveState();
@@ -129,6 +154,8 @@
   }
 
   function startRound() {
+    if (config.spy) return table().start();
+    state.starter = Math.floor(Math.random() * state.players.length);
     state.phase = "round";
     state.timerRemaining = Number(config.timer || 0);
     state.timerExpired = false;
@@ -140,6 +167,7 @@
 
   function renderRound() {
     setVisible("roundView");
+    $("#starter").textContent = state.players[state.starter ?? 0].name + " começa!";
     setProgress("RODADA", "CONVERSA EM ANDAMENTO");
     const timer = $("#timerDisplay");
     const status = $("#timerStatus");
@@ -231,7 +259,7 @@
   }
 
   function playSound(type) {
-    if (!config.preferences || !config.preferences.sound) return;
+    if (config.spy ? !config.alarm : !config.preferences?.sound) return;
     try {
       audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
       const oscillator = audioContext.createOscillator();
@@ -266,6 +294,7 @@
     applyPreferences();
     if (!readRuntime()) prepareRound();
     bindEvents();
+    if (config.spy && state.phase !== "distribution") return table().show(state.phase);
     if (state.phase === "distribution") renderDistribution();
     if (state.phase === "round") { renderRound(); if (state.timerRemaining > 0 && !state.timerExpired) beginTimer(); }
     if (state.phase === "reveal") { showReveal(); if (state.revealedResult) revealResult(); }

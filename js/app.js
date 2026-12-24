@@ -15,7 +15,7 @@
     roupas: "bi-handbag", corpo: "bi-person", entretenimento: "bi-ticket-perforated", aleatorio: "bi-shuffle"
   };
   const defaults = {
-    players: ["André", "Isabel", "Pedro"],
+    players: ["André", "Isabel", "João", "Maria", "Pedro", "Camila"],
     categories: ["aleatorio"],
     impostors: 1,
     difficulty: "normal",
@@ -165,8 +165,27 @@
     renderCategories();
   }
 
+  let spy = false;
+
+  function changeMode(enabled) {
+    spy = enabled;
+    hideAlert();
+    for (const id of ["categoriesTitle", "optionsTitle"]) $("#" + id).closest("section").classList.toggle("d-none", spy);
+    $(".rare-mode-row").classList.toggle("d-none", spy);
+    $("#spyOptions").classList.toggle("d-none", !spy);
+    for (const button of $$("#modes button")) {
+      const selected = spy === (button.id === "spyMode");
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", selected);
+    }
+    setText("#modeInfo", spy ? "Um local secreto e uma função por pessoa. Quem está improvisando?" : "Uma palavra secreta. Dê pistas e tente descobrir quem está blefando.");
+    setText("#impostorsTitle", spy ? "Infiltrados" : "Impostores");
+    renderAll();
+  }
+
   function renderImpostors() {
-    const max = Math.max(1, state.players.length - 1);
+    const max = Math.max(1, Math.floor((state.players.length - 1) / (spy ? 2 : 1)));
+    state.impostors = Math.max(1, state.impostors);
     if (state.impostors > max) state.impostors = max;
     $("#impostorOptions").innerHTML = Array.from({ length: max }, (_, index) => index + 1).map((amount) => `<button type="button" class="choice-button ${state.impostors === amount ? "is-selected" : ""}" aria-pressed="${state.impostors === amount}" data-impostors="${amount}">${amount}</button>`).join("");
     $$("#impostorOptions .choice-button").forEach((button) => button.addEventListener("click", () => { state.impostors = Number(button.dataset.impostors); renderImpostors(); renderSummary(); }));
@@ -196,6 +215,16 @@
   }
 
   function renderSummary() {
+    if (spy) {
+      const count = state.impostors + (state.impostors === 1 ? " infiltrado" : " infiltrados");
+      setText("#summaryImpostors", count);
+      setText("#impostorCountLabel", count);
+      setText("#summaryRareMode", "Infiltrado");
+      setText("#summaryCategories", "100 locais secretos");
+      setText("#summaryHint", "Sem dicas");
+      setText("#summaryTimer", $("#spyTimer").selectedOptions[0].textContent);
+      return;
+    }
     const timerLabels = { "0": "Sem limite", "60": "1 minuto", "120": "2 minutos", "180": "3 minutos", "300": "5 minutos" };
     setText("#summaryTimer", timerLabels[state.timer] || "Sem limite");
     setText("#summaryHint", `Dica: ${state.hint === "off" ? "desativada" : state.hint}`);
@@ -271,6 +300,7 @@
   function validateStart() {
     if (state.players.length < 3) return "Adicione pelo menos 3 jogadores para começar.";
     if (state.players.length > IMPOSTOR_CORE.MAX_PLAYERS) return `O limite é de ${IMPOSTOR_CORE.MAX_PLAYERS} jogadores. Remova jogadores antes de começar.`;
+    if (spy) return "";
     if (!state.categories.length) return "Escolha pelo menos uma categoria.";
     if (state.manualEnabled && !state.manualWord.trim()) return "Digite a palavra manual da partida ou desative essa opção.";
     const emptyCustom = state.categories.filter((slug) => state.customCategories[slug] && !state.customCategories[slug].words.length);
@@ -282,6 +312,7 @@
     const problem = validateStart();
     if (problem) { showAlert(problem); return; }
     const activeConfig = {
+      spy, alarm: $("#spyAlarm").checked, questions: $("#spyQuestions").checked, lastChance: $("#lastChance").checked,
       players: [...state.players],
       selectedCategories: [...state.categories],
       customCategories: JSON.parse(JSON.stringify(state.customCategories)),
@@ -289,7 +320,7 @@
       allowAllImpostors: state.allowAllImpostors,
       difficulty: state.difficulty,
       hint: state.hint,
-      timer: Number(state.timer),
+      timer: Number(spy ? $("#spyTimer").value : state.timer),
       manualWord: state.manualEnabled ? state.manualWord.trim() : "",
       preferences: { ...state.preferences }
     };
@@ -299,6 +330,9 @@
   }
 
   function bindEvents() {
+    $("#spyMode").onclick = () => changeMode(true);
+    $("#classicMode").onclick = () => changeMode(false);
+    $("#spyTimer").onchange = renderSummary;
     $("#newGameBtn").addEventListener("click", openSetup);
     $("#backToHomeBtn").addEventListener("click", () => { $("#setupView").classList.add("d-none"); $("#homeView").classList.remove("d-none"); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("#addPlayerBtn").addEventListener("click", addPlayer);

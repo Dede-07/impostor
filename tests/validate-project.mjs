@@ -62,3 +62,39 @@ assert.equal(manifest.icons.length, 2, "o PWA precisa declarar os dois ícones p
 assert.match(homeHtml, /rel="manifest"/, "a página inicial precisa carregar o manifesto PWA");
 assert.match(readFileSync("js/pwa.js", "utf8"), /serviceWorker\.register/, "o service worker precisa ser registrado");
 console.log(`Validação do IMPOSTOR: OK — ${PALAVRAS_TOTAL} palavras, ${Object.keys(CATEGORIAS).length} categorias.`);
+
+context.IMPOSTOR_CORE = core;
+for (const file of ["locais", "infiltrado"]) {
+  vm.runInContext(readFileSync("js/" + file + ".js", "utf8"), context);
+}
+const spy = context.window.INFILTRADO;
+const groups = Object.values(context.window.LOCAIS_INFILTRADO);
+assert.equal(groups.length, 5);
+assert.equal(new Set(groups.flatMap(group => Object.keys(group))).size, 100);
+for (const group of groups) {
+  assert.equal(Object.keys(group).length, 20);
+  for (const jobs of Object.values(group)) assert.equal(new Set(jobs).size, 5);
+}
+for (let count = 3; count <= 30; count++) {
+  for (let n = 1; n * 2 < count; n++) {
+    const game = spy.deal({ players: Array.from({length: count}, (_, i) => "Pessoa " + i), impostors: n });
+    const spies = game.players.filter(p => p.isImpostor);
+    const others = game.players.filter(p => !p.isImpostor);
+    assert.equal(spies.length, n);
+    assert.ok(spies.every(p => p.role === null));
+    assert.equal(new Set(others.map(p => p.role)).size, count - n);
+    assert.equal(spy.outcome(game.players), "");
+    others.slice(n).forEach(p => p.out = true);
+    assert.match(spy.outcome(game.players), /^Infiltrados venceram/);
+    spies.forEach(p => p.out = true);
+    assert.match(spy.outcome(game.players), /^Inocentes venceram/);
+  }
+}
+assert.equal(spy.duration(6, 1, 0), 240);
+assert.equal(spy.duration(5, 2, 0), 90);
+assert.equal(spy.duration(5, 2, 300), 300);
+const worker = readFileSync("service-worker.js", "utf8");
+for (const path of JSON.parse(worker.match(/const files = (\[[\s\S]*?\]);/)[1])) {
+  assert.ok(readFileSync(path).length, path);
+}
+console.log("Infiltrado e arquivos offline OK");
